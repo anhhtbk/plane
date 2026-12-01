@@ -10,11 +10,12 @@ import Link from "next/link";
 import { SUPPORT_EMAIL } from "@plane/constants";
 
 /**
- * The sign-in route that returns to `pathname` after sign-in, keeping `hash` so a block link
- * (`<page url>#<block id>`) survives sign-in. Without a pathname, plain `/`.
+ * The sign-in route that returns to `path` (a pathname, optionally followed by its query string)
+ * after sign-in, keeping `hash` so a block link (`<page url>#<block id>`) survives sign-in.
+ * Without a path, plain `/`.
  */
-export const getSignInRoute = (pathname: string, hash: string): string =>
-  `/${pathname ? `?next_path=${encodeURIComponent(`${pathname}${hash}`)}` : ``}`;
+export const getSignInRoute = (path: string, hash: string): string =>
+  `/${path ? `?next_path=${encodeURIComponent(`${path}${hash}`)}` : ``}`;
 
 export enum EPageTypes {
   PUBLIC = "PUBLIC",
@@ -116,6 +117,17 @@ export type TAuthErrorInfo = {
   message: ReactNode;
 };
 
+/**
+ * Carries the current page's next_path over to another auth screen, so moving
+ * between sign-in and sign-up keeps the page to return to once signed in
+ * (an invite link, with its token, for one).
+ */
+export const withNextPath = (href: string): string => {
+  const nextPath = new URLSearchParams(window.location.search).get("next_path");
+  if (!nextPath) return href;
+  return `${href}${href.includes("?") ? "&" : "?"}next_path=${encodeURIComponent(nextPath)}`;
+};
+
 // TODO: move all error messages to translation files
 const errorCodeMessages: {
   [key in EAuthenticationErrorCodes]: { title: string; message: (email?: string) => ReactNode };
@@ -174,7 +186,7 @@ const errorCodeMessages: {
         Your account is already registered.&nbsp;
         <Link
           className="font-medium underline underline-offset-4 transition-all hover:font-bold"
-          href={`/sign-in${email ? `?email=${encodeURIComponent(email)}` : ``}`}
+          href={withNextPath(`/sign-in${email ? `?email=${encodeURIComponent(email)}` : ``}`)}
         >
           Sign In
         </Link>
@@ -210,7 +222,7 @@ const errorCodeMessages: {
         No account found.&nbsp;
         <Link
           className="font-medium underline underline-offset-4 transition-all hover:font-bold"
-          href={`/${email ? `?email=${encodeURIComponent(email)}` : ``}`}
+          href={withNextPath(`/${email ? `?email=${encodeURIComponent(email)}` : ``}`)}
         >
           Create one
         </Link>

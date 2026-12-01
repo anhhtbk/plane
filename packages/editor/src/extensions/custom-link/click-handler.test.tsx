@@ -132,7 +132,7 @@ describe.each([
 
     await user.click(screen.getByText("Read the details"));
 
-    expect(openSpy).toHaveBeenCalledWith(new URL(href, window.location.href).href, "_blank");
+    expect(openSpy).toHaveBeenCalledWith(new URL(href, window.location.href).href, "_blank", "noopener,noreferrer");
     expect(highlightedBlockIds()).toEqual([]);
   });
 
@@ -144,7 +144,7 @@ describe.each([
     await user.click(screen.getByText("Read the details"));
     await user.keyboard("{/Control}");
 
-    expect(openSpy).toHaveBeenCalledWith(href, "_blank");
+    expect(openSpy).toHaveBeenCalledWith(href, "_blank", "noopener,noreferrer");
     expect(highlightedBlockIds()).toEqual([]);
   });
 });
@@ -162,7 +162,7 @@ describe.each([
 
     await user.click(screen.getByText("Read the details"));
 
-    expect(openSpy).toHaveBeenCalledWith(href, "_blank");
+    expect(openSpy).toHaveBeenCalledWith(href, "_blank", "noopener,noreferrer");
     expect(window.location.hash).toBe("");
     expect(highlightedBlockIds()).toEqual([]);
   });

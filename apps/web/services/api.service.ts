@@ -43,14 +43,16 @@ export abstract class APIService {
       (response) => response,
       (error) => {
         if (error.response && error.response.status === 401) {
-          const { pathname: currentPath, hash } = window.location;
+          const { pathname: currentPath, search, hash } = window.location;
           // The entry page ("/") runs its own current-user request on mount;
           // when the session is expired that request 401s too, and redirecting
           // "/" to "/?next_path=/" reloads the page in an endless loop instead of
           // letting the sign-in screen render. Only bounce away from private
           // routes.
+          // The query string goes along too: an invite link keeps its
+          // invitation id and token there, and they have to survive sign-in.
           if (currentPath !== "/") {
-            window.location.replace(getSignInRoute(currentPath, hash));
+            window.location.replace(getSignInRoute(`${currentPath}${search}`, hash));
           }
         }
         return Promise.reject(error);
